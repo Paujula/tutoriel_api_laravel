@@ -14,6 +14,13 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+//Crer un lien qui permettra aux clients:React js, Vue js,Angular,Node js
+//Native
+
+Route::get('test', function () {
+    return 'test';
+});
+
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
