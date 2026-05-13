@@ -4,17 +4,57 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CreatePostRequest;
+use App\Http\Requests\EditPostRequest; 
 use App\Models\Post;
 use Exception;
 use Illuminate\Http\Request;
-use App\Http\Requests\EditPostRequest; 
 
 
 class PostController extends Controller
 {
-    public function index()
+    public function index(request $request)
     {
-        return 'Listes des articles';
+
+      //  [
+
+        //    {
+           //     titre:'1'
+         //   },
+           // {
+               // titre:'2'
+           // },
+          
+       // ]
+
+ 
+
+        try{
+
+        $query = Post::query();
+        $perPage = 2;
+        $page = $request->input('page', 1);
+        $search = $request->input('search');
+       
+        if ($search) {
+            $query->where('titre', 'LIKE', '%' . $search . '%');
+        }
+
+         $total = $query->count(); 
+
+         $results = $query->offset(($page - 1) * $perPage)->limit($perPage)
+         ->get();
+          
+            return response()->json([
+                'status_code' => 200,
+                'status_message' => 'Les postes ont été récupérés avec succès',
+                 'current_page' => $page,
+                 'last_page' => ceil($total / $perPage),
+                 'items' => $results
+            ]);
+        }
+        catch(Exception $e){
+            return response()->json($e); 
+        }
     }
  
     public function store( CreatePostRequest $request)
@@ -59,5 +99,22 @@ class PostController extends Controller
             return response()->json($e); 
         }
 
+    }
+
+    public function delete(Post $post)
+    {
+        try{
+          
+            $post->delete();
+            return response()->json([
+                'status_code' => 200,
+                'status_message' => 'Le post a été supprimé',
+                'data' => $post
+            ]);
+
+     }
+         catch(Exception $e){
+            return response()->json($e); 
+        } 
     }
 }
